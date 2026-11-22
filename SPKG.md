@@ -68,7 +68,8 @@ written as `key:`.
     `<`, `<=`, `=`, `>=`, `>`.
 - `multi-install`: `yes` or `no`.
 - `state-migration`: `two-way` or `one-way`.
-- `license`: an SPDX expression; required.
+- `license`: an SPDX expression for the **payload** (the packaged software,
+  not the recipe); required. Its texts must ship as §10 describes.
 - `built-by`: the hash of the build **inputs** only, never the output.
 - Values have no newlines and no leading or trailing whitespace.
 - Readers re-encode `control` and require identical bytes.
@@ -129,6 +130,9 @@ One line per entry, sorted like the payload, with 8 tab-separated fields:
    - A symlink entry may point anywhere: it does not write through.
 7. **No hooks.** System state comes from declarative files under `/usr`
    (`sysusers.d`, `tmpfiles.d`, `/usr/share/defaults`).
+8. **License texts (§10).** A `license` subpackage with no regular file under
+   its texts directory, or any other subpackage that does not require its
+   `license` subpackage, is refused.
 
 ## 9. Extraction
 
@@ -140,3 +144,32 @@ One line per entry, sorted like the payload, with 8 tab-separated fields:
   manifest hash, and only then renamed into place.
 - **Ownership:** applied only on request (`ExtractOptions::chown`), before
   the mode is set, so setuid and setgid bits survive.
+
+## 10. License texts and attribution
+
+Licenses such as MIT, BSD, Apache-2.0 and the GPL family require their notices
+to travel with the binaries. Following Clear Linux's `-license` convention:
+
+- **The `license` subpackage.** Every source package `<name>` produces a
+  subpackage named `license` that ships the upstream license and notice texts
+  (`COPYING`, `LICENSE`, `NOTICE`, ...) as regular files under
+  `usr/share/package-licenses/<name>/`. It holds at least one non-empty
+  regular file and nothing outside that directory.
+- **Everything else requires it.** Every other subpackage of `<name>` lists
+  `<name>:license` in `requires`. Installing any part of a package therefore
+  installs its license texts exactly once.
+- **Texts match the expression.** The texts cover every license identifier in
+  the payload's `license` expression. A file is named after the upstream file
+  it was copied from; when two upstream files share a name, the copy is
+  prefixed with its source directory (`src-COPYING`).
+- **Enforcement.**
+  - The writer refuses to build a package that breaks the two rules above.
+  - Readers refuse it (§8.8).
+  - The rule-5 gate checks the composed root: every installed package's
+    texts directory exists and is non-empty.
+- **Recipe licensing is separate.** The recipe that builds a package is not
+  part of the payload and is not described by `license`. SSINCL recipes are
+  GPL-3.0-or-later, including recipes taken or adapted from The Ur Project
+  (GPL-3.0-or-later); their per-file grants and copyright notices are
+  recorded in the fork's `LICENSES.tsv` (plan §10) and in the build record,
+  not inside the `.spkg`.
