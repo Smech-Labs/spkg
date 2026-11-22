@@ -9,6 +9,7 @@ pub mod control;
 pub mod extract;
 pub mod files;
 pub mod legacy;
+pub mod license;
 pub mod reader;
 pub mod sign;
 pub mod tar;
@@ -45,6 +46,8 @@ pub enum Error {
     Stateless(String),
     #[error("payload does not match the files manifest: {0}")]
     Mismatch(String),
+    #[error("license texts (SPKG.md §10): {0}")]
+    License(String),
     #[error("signature: {0}")]
     Signature(String),
     #[error("unsafe path: {0}")]

@@ -14,7 +14,7 @@ fn control() -> Control {
         release: 1,
         arch: "x86_64".into(),
         target: "x86_64-ssincl-linux-gnu".into(),
-        requires: vec!["glibc (>= 2.42)".parse().unwrap()],
+        requires: vec!["glibc (>= 2.42)".parse().unwrap(), "fixture:license".parse().unwrap()],
         license: "MIT".into(),
         built_by: "inputs:0000".into(),
         ..Default::default()

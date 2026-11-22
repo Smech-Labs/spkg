@@ -232,6 +232,7 @@ impl Reader {
             return Err(Error::Limit(format!("{} entries", files.len())));
         }
         check_manifest(&files, limits.max_path)?;
+        crate::license::check(&control, &files)?;
 
         // Pass 3: payload agrees with the manifest.
         process_data(path, data_offset, data_len, &files, limits, &mut |_, _| Ok(None))?;

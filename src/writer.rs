@@ -127,6 +127,7 @@ impl Writer {
 
     pub fn build_from(&self, control: &Control, files: &[FileEntry], root: &Path, out: &Path) -> Result<UnsignedArchive> {
         check_manifest(files, self.max_path)?;
+        crate::license::check(control, files)?;
         let ctext = control.encode()?;
         let mtext = encode_manifest(files);
 
